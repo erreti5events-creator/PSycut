@@ -1,0 +1,42 @@
+yaml
+name: Build PsyCut (macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (universal: Apple Silicon + Intel)
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Build
+        run: cmake --build build --config Release -j 4
+
+      - name: Sign (ad-hoc) and package
+        run: |
+          mkdir -p out
+          find build -type d \( -name "PsyCut.vst3" -o -name "PsyCut.component" \) | while read b; do
+            codesign --force --deep -s - "$b"
+            cp -R "$b" out/
+          done
+          cd out
+          ditto -c -k --keepParent PsyCut.vst3 PsyCut-VST3.zip
+          ditto -c -k --keepParent PsyCut.component PsyCut-AU.zip
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PsyCut-macOS
+          path: |
+            out/PsyCut-VST3.zip
+            out/PsyCut-AU.zip
