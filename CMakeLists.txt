@@ -31,9 +31,9 @@ juce_add_plugin(PsyCut
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
 target_sources(PsyCut PRIVATE
-    Source/PluginProcessor.cpp
-    Source/PluginProcessor.h
-    Source/CutEngine.h)
+    PluginProcessor.cpp
+    PluginProcessor.h
+    CutEngine.h)
 
 target_compile_definitions(PsyCut PUBLIC
     JUCE_WEB_BROWSER=0
