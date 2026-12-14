@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(PsyCut VERSION 0.1.0)
+project(PsyCut VERSION 0.2.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -30,10 +30,19 @@ juce_add_plugin(PsyCut
     AU_MAIN_TYPE kAudioUnitType_Effect
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
+# sources can sit in ./Source or directly in the repository root
+set(PSY_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/Source)
+if(NOT EXISTS ${PSY_SRC_DIR}/PluginProcessor.cpp)
+    set(PSY_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+endif()
+
 target_sources(PsyCut PRIVATE
-    PluginProcessor.cpp
-    PluginProcessor.h
-    CutEngine.h)
+    ${PSY_SRC_DIR}/PluginProcessor.cpp
+    ${PSY_SRC_DIR}/PluginProcessor.h
+    ${PSY_SRC_DIR}/PluginEditor.cpp
+    ${PSY_SRC_DIR}/PluginEditor.h
+    ${PSY_SRC_DIR}/CutEngine.h)
+target_include_directories(PsyCut PRIVATE ${PSY_SRC_DIR})
 
 target_compile_definitions(PsyCut PUBLIC
     JUCE_WEB_BROWSER=0
